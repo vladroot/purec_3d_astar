@@ -1,95 +1,48 @@
 #include <stdio.h>
 #include "src/Vector3.h"
-#include "src/PathNode.h"
-#include "src/Vector3Hash.h"
+#include "src/HashmapV3.h"
 #include "src/AStar.h"
-#include "src/PathNodeList.h"
 #include "src/Vector3List.h"
 
-void Init()
-{
-    printf("size = %lu\n", sizeof(char *));
-    printf("Vector3 size = %lu\n", sizeof(Vector3));
-    Vector3 *vect1 = new_Vector3(-340, 20, 10);
-    Vector3 *vect2 = new_Vector3(-65000, -65000, -65000);
-    printf("%s\n", vect1->ToString(vect1));
-    printf("%s\n", vect2->ToString(vect2));
-    printf("vect1 string length = %d\n", vect1->GetStrLength(vect1));
-    printf("vect2 string length = %d\n", vect2->GetStrLength(vect2));
-    printf("Equal? %d\n", vect2->Equals(vect2, vect1));
-
-    PathNode *pNode1 = new_PathNode(vect1);
-    PathNode *pNode2 = new_PathNode(vect2);
-    pNode2->cameFrom = pNode1;
-    printf("PathNode1 = %s\n", pNode1->ToString(pNode1));
-    printf("PathNode2 = %s\n", pNode2->ToString(pNode2));
-
-    PathNodeList *pnList = new_PathNodeList(pNode1);
-    pnList->Add(&pnList, pNode2);
-
-    printf("List length = %d\n", pnList->GetLength(&pnList));
-
-    pnList->Remove(&pnList, pNode1);
-
-    printf("List length = %d\n", pnList->GetLength(&pnList));
-
-    delete_PathNode(pNode1);
-    delete_PathNode(pNode2);
-}
-
-DataItem *hashArray[HASH_ARRAY_SIZE];
-DataItem *hashTableItem;
-Vector3 *mapPositions[10][10][10];
+HashmapV3 *hashTable;
+Vector3 map[10][10][10];
 
 void HashTableTest()
 {
+    hashTable = CreateHashmap(1000);
     for (int x = 0; x < 10; x++)
         for (int y = 0; y < 10; y++)
             for (int z = 0; z < 10; z++)
             {
-                mapPositions[x][y][z] = new_Vector3(x, y, z);
-                Vector3Hash_Add(hashArray, mapPositions[x][y][z], 0); // empty position
+                Vector3 pos = new_Vector3(x, y, z);
+                map[x][y][z] = pos;
+                short v = 0;
+                if (x != 0 && x % 2 == 0 && z == 0 && y < 5)
+                    v = 1;
+                // printf("%d,%d,%d->%d\n", x, y, z, v);
+                hashTable->vt->Add(hashTable, &map[x][y][z], v); // empty position
             }
 
-    Vector3Hash_GetItem(hashArray, mapPositions[1][1][1])->data = 1;
+    hashTable->vt->GetItem(hashTable, &map[1][1][1])->value = 1;
+    printf("Path start!\n");
 
-    Vector3List *path = FindPath(hashArray, new_Vector3(4, 5, 2), new_Vector3(0, 0, 0), new_Vector3(3, 4, 0));
+    Vector3 border = new_Vector3(10, 10, 10);
+    Vector3 start = new_Vector3(0, 0, 0);
+    Vector3 goal = new_Vector3(6, 0, 0);
+    Vector3List *path = FindPath(hashTable, &border, &start, &goal);
 
-    Vector3List *currentPathPoint = path;
-    while (currentPathPoint != NULL)
+    Vector3List *pathItem = path;
+    while (pathItem != NULL)
     {
-        printf("%s\n", currentPathPoint->data->ToString(currentPathPoint->data));
-        currentPathPoint = currentPathPoint->next;
+        printf("%ld, %ld, %ld\n", pathItem->data.x, pathItem->data.y, pathItem->data.z);
+        pathItem = pathItem->next;
     }
 
-    Vector3Hash_Print(hashArray);
-    hashTableItem = Vector3Hash_GetItem(hashArray, mapPositions[1][1][1]);
-
-    if (hashTableItem != NULL)
-    {
-        printf("Element found: %d\n", hashTableItem->data);
-    }
-    else
-    {
-        printf("Element not found\n");
-    }
-
-    Vector3Hash_Remove(hashArray, hashTableItem);
-    hashTableItem = Vector3Hash_GetItem(hashArray, mapPositions[1][1][1]);
-
-    if (hashTableItem != NULL)
-    {
-        printf("Element found: %d\n", hashTableItem->data);
-    }
-    else
-    {
-        printf("Element not found\n");
-    }
+    delete_Vector3List(path);
 }
 
 int main(int afgc, char **argv)
 {
-    Init();
     HashTableTest();
 
     return 0;

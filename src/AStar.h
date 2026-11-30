@@ -5,13 +5,15 @@
 #include "Vector3List.h"
 #include "PathNode.h"
 #include "PathNodeList.h"
-#include "Vector3Hash.h"
+#include "HashmapV3.h"
 
-Vector3List *FindPath(DataItem **, Vector3 *, Vector3 *, Vector3 *);
-static float Distance(Vector3 *, Vector3 *);
-static int GetHeuristicPathLength(Vector3 *, Vector3 *);
-static PathNode *GetBestNode(PathNodeList *);
-static Vector3List *GetPathForNode(PathNode *);
-static PathNodeList *GetNeighbours(DataItem **, Vector3 *, PathNode *, Vector3 *);
+Vector3List *FindPath(HashmapV3 *hashmap, const Vector3 *border, const Vector3 *start, const Vector3 *goal);
+static double Distance(const Vector3 *start, const Vector3 *end);
+static long GetHeuristicPathLength(const Vector3 *start, const Vector3 *goal);
+static PathNode *GetBestNode(PathNodeList *pathNodeList);
+static Vector3List *GetPathForNode(PathNode *pathNode);
+static void FillNeighbours(PathNodeList *list, PathNodeLink *link, HashmapV3 *hashmap, const Vector3 *border, const PathNode *pathNode, const Vector3 *goal);
+static PathNodeLink *CreateNextPathNodeLink(PathNodeLink *link, const PathNode *node);
+static void FreePathNodes(PathNodeLink *link);
 
 #endif
