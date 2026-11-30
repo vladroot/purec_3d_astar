@@ -162,6 +162,7 @@ static PathNodeLink *CreateNextPathNodeLink(PathNodeLink *link, const PathNode *
     {
         link = malloc(sizeof(*link));
         link->pathNode = node;
+        link->next = NULL;
         return link;
     }
 
