@@ -1,83 +1,29 @@
 #include "Vector3.h"
-#include <stdlib.h>
-#include <stdio.h>
 
-Vector3 *new_Vector3(int x, int y, int z)
+Vector3 new_Vector3(long x, long y, long z)
 {
-    Vector3 *result = malloc(sizeof(*result));
-    result->GetHashCode = &Vector3_GetHashCode;
-    result->GetStrLength = &Vector3_GetStrLength;
-    result->Equals = &Vector3_Equals;
-    result->ToString = &Vector3_ToString;
-    result->x = x;
-    result->y = y;
-    result->z = z;
-
-    return result;
+    return (Vector3){x = x, y = y, z = z};
 }
 
-void delete_Vector3(Vector3 *v)
+bool Vector3_Equals(const Vector3 *v, const Vector3 *other)
 {
-    if (v == NULL)
-        return;
-
-    free(v);
-    v = NULL;
+    return v->x == other->x && v->y == other->y && v->z == other->z;
 }
 
-Vector3 *GetMinusOneVector3()
+/* 64-bit avalanche: every input bit affects every output bit */
+static inline long mix64(long v)
 {
-    if (minusOneVector3 == NULL)
-        minusOneVector3 = new_Vector3(-1, -1, -1);
-
-    return minusOneVector3;
+    v += 0x9E3779B97F4A7C15ULL; /* golden ratio */
+    v = (v ^ (v >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    v = (v ^ (v >> 27)) * 0x94D049BB133111EBULL;
+    return v ^ (v >> 31);
 }
 
-static bool Vector3_Equals(Vector3 *a, Vector3 *b)
+long GetVector3Hash(const Vector3 *v, const long hashSize)
 {
-    return a->x == b->x && a->y == b->y && a->z == b->z;
-}
+    long h = mix64(v->x);
+    h = mix64(h ^ mix64(v->y) * 0xD1B54A32D192ED03ULL);
+    h = mix64(h ^ mix64(v->z) * 0x9E3779B97F4A7C15ULL);
 
-static int Vector3_GetHashCode(Vector3 *v, int hashSize)
-{
-    return ((v->x << 1) + (v->y << 2) + (v->z << 3)) % hashSize;
-    //return this->x ^ (this->y << 2) ^ (this->z >> 2);
-}
-
-static int Vector3_NumberLength(int n)
-{
-    if (n == 0)
-        return 1;
-
-    int count = 0;
-
-    if (n < 0)
-    {
-        count++;
-        n = abs(n);
-    }
-
-    while (n > 0)
-    {
-        n = n / 10;
-        count++;
-    }
-
-    return count;
-}
-
-static int Vector3_GetStrLength(Vector3 *v)
-{
-    int vLength = 6; // (, , )
-    vLength += Vector3_NumberLength(v->x) + Vector3_NumberLength(v->y) + Vector3_NumberLength(v->z);
-
-    return vLength;
-}
-
-static char *Vector3_ToString(Vector3 *v)
-{
-    //v->toString = malloc(1024);
-    sprintf(v->toString, "(%d, %d, %d)", v->x, v->y, v->z);
-
-    return v->toString;
+    return h % hashSize;
 }

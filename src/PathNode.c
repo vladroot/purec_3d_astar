@@ -2,12 +2,13 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-PathNode *new_PathNode(Vector3 *v)
+static const PathNodeVT __pathnode_vtable =
+    {.EstimateFullPathLength = PathNode_EstimateFullPathLength, .Equals = PathNode_Equals};
+
+PathNode *new_PathNode(const Vector3 v)
 {
     PathNode *node = CreatePathNode();
-    node->EstimateFullPathLength = &PathNode_EstimateFullPathLength;
-    node->Equals = &PathNode_Equals;
-    node->ToString = &PathNode_ToString;
+    node->vt = &__pathnode_vtable;
     node->position = v;
     node->cameFrom = NULL;
     node->pathLengthFromStart = 0;
@@ -21,47 +22,19 @@ void delete_PathNode(PathNode *node)
     if (node == NULL)
         return;
 
-    delete_Vector3(node->position);
     free(node);
     node = NULL;
 }
 
 // Approximated full path length (F)
-static float PathNode_EstimateFullPathLength(PathNode *node)
+static double PathNode_EstimateFullPathLength(const PathNode *node)
 {
     return node->heuristicEstimatePathLength + node->pathLengthFromStart;
 }
 
-static bool PathNode_Equals(PathNode *a, PathNode *b)
+static bool PathNode_Equals(const PathNode *pn, const PathNode *otherpn)
 {
-    return a == b;
-}
-
-static char *PathNode_ToString(PathNode *node)
-{
-    char *str = malloc(64);
-
-    Vector3 *nodePos = node->position;
-    if (nodePos == NULL)
-    {
-        sprintf(str, "NULL");
-        return NULL;
-    }
-
-    int vectLength = nodePos->GetStrLength(nodePos);
-    char *posStr = malloc(vectLength * sizeof(*posStr));
-
-    sprintf(str, "(%d, %d, %d)", node->position->x, node->position->y, node->position->z);
-
-    char cameFromStr[22];
-    int cameFromLength = 0;
-    PathNode *cameFromNode = node->cameFrom;
-    if (cameFromNode != NULL)
-    {
-        Vector3 *cameFromPos = cameFromNode->position;
-        cameFromLength = 2 + cameFromPos->GetStrLength(cameFromPos);
-        sprintf(cameFromStr, "<-(%d, %d, %d)", cameFromPos->x, cameFromPos->y, cameFromPos->z);
-    }
-
-    return str;
+    if (pn == NULL || otherpn == NULL)
+        return false;
+    return pn->position.x == otherpn->position.x && pn->position.y == otherpn->position.y && pn->position.z == otherpn->position.z;
 }

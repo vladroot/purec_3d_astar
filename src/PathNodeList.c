@@ -1,96 +1,103 @@
 #include "PathNodeList.h"
 #include <stdlib.h>
 
+static const PathNodeListVT __pathnodelist_vtable =
+    {.Add = PathNodeList_Add, .Remove = PathNodeList_Remove, .Clear = PathNodeList_Clear};
+
 PathNodeList *new_PathNodeList(PathNode *firstElement)
 {
-    PathNodeList *head = malloc(sizeof(*head));
-    head->data = firstElement;
-    head->next = NULL;
-    head->Add = &PathNodeList_Add;
-    head->Remove = &PathNodeList_Remove;
-    head->GetItem = &PathNodeList_GetItem;
-    head->GetLength = &PathNodeList_GetLength;
-    return head;
-}
-
-void delete_PathNodeList(PathNodeList **head)
-{
-    if (*head == NULL)
-        return;
-
-    while (*head != NULL)
-    {
-        delete_PathNode((*head)->data);
-        PathNodeList *current = *head;
-        *head = (*head)->next;
-        free(current);
-    }
-}
-
-static void PathNodeList_Add(PathNodeList **head, PathNode *pn)
-{
-    //create new element
-    PathNodeList *link = new_PathNodeList(pn);
-    //assing top element of the list to new element's next link
-    link->next = *head;
-    //make new element the head
-    *head = link;
-}
-
-static void PathNodeList_Remove(PathNodeList **head, PathNode *pn)
-{
-    if (*head == NULL)
-        return;
-
-    PathNodeList *current = *head;
-    PathNodeList *previous = NULL;
-
-    while (!current->data->Equals(current->data, pn))
-    {
-        if (current->next == NULL)
-            return;
-
-        //store reference to current link
-        previous = current;
-        //move to next link
-        current = current->next;
-    }
-
-    //found a match, update the link
-    if (current == *head)
-        *head = (*head)->next;
-    else
-        previous->next = current->next;
-}
-
-static PathNodeList *PathNodeList_GetItem(PathNodeList **head, PathNode *pn)
-{
-    if (*head == NULL)
+    PathNodeList *list = malloc(sizeof(*list));
+    if (list == NULL)
         return NULL;
-
-    PathNodeList *current = *head;
-
-    while (!current->data->Equals(current->data, pn))
-    {
-        //if it is last node
-        if (current->next == NULL)
-            return NULL;
-
-        current = current->next;
-    }
-
-    return current;
+    list->vt = &__pathnodelist_vtable;
+    list->size = 0;
+    list->head = NULL;
+    if (firstElement == NULL)
+        return list;
+    list->head = malloc(sizeof(*list->head));
+    if (list->head == NULL)
+        return list;
+    list->head->next = NULL;
+    list->head->pathNode = firstElement;
+    list->size++;
+    return list;
 }
 
-static int PathNodeList_GetLength(PathNodeList **head)
+void delete_PathNodeList(PathNodeList *list)
 {
-    int length = 0;
-    PathNodeList *current = *head;
-    while (current != NULL)
+    if (list == NULL)
+        return;
+
+    while (list->head != NULL)
     {
-        length++;
-        current = current->next;
+        PathNodeItem *pniRemove = list->head;
+        list->head = pniRemove->next;
+        delete_PathNode(pniRemove->pathNode);
+        free(pniRemove);
+    }
+    free(list);
+    list = NULL;
+}
+
+static bool PathNodeList_Add(PathNodeList *list, const PathNode *pn)
+{
+    PathNodeItem *item = malloc(sizeof(*item));
+    if (item == NULL)
+        return false;
+    item->pathNode = pn;
+    item->next = list->head;
+    list->head = item;
+    list->size++;
+    return true;
+}
+
+static bool PathNodeList_Remove(PathNodeList *list, PathNode *pn)
+{
+    PathNodeItem *temp = list->head;
+    PathNodeItem *prev = NULL;
+
+    if (temp == NULL)
+        return false;
+
+    // Case 2: The head node itself holds the key to be deleted
+    if (temp != NULL && pn->vt->Equals(pn, temp->pathNode))
+    {
+        list->head = temp->next; // Move head to the next node
+        free(temp);              // Free old head memory
+        list->size--;
+        return true;
     }
 
-    return length;
+    // Case 3: Search for the key in the rest of the list
+    while (temp != NULL && !pn->vt->Equals(pn, temp->pathNode))
+    {
+        prev = temp;
+        temp = temp->next;
+    }
+
+    // If the key was not present in the list
+    if (temp == NULL)
+        return false;
+
+    // Unlink the node from the linked list and free memory
+    prev->next = temp->next;
+    free(temp);
+    list->size--;
+    return true;
+}
+
+static void PathNodeList_Clear(PathNodeList *list)
+{
+    PathNodeItem *h = list->head;
+    long count = 0;
+    while (h != NULL)
+    {
+        PathNodeItem *tmp = h->next;
+        delete_PathNode(h->pathNode);
+        free(h);
+        h = NULL;
+        h = tmp;
+    }
+    list->size = 0;
+    list->head = NULL;
 }

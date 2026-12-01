@@ -2,16 +2,14 @@
 #define ASTAR_H
 
 #include "Vector3.h"
-#include "Vector3List.h"
 #include "PathNode.h"
 #include "PathNodeList.h"
-#include "Vector3Hash.h"
 
-Vector3List *FindPath(DataItem **, Vector3 *, Vector3 *, Vector3 *);
-static float Distance(Vector3 *, Vector3 *);
-static int GetHeuristicPathLength(Vector3 *, Vector3 *);
-static PathNode *GetBestNode(PathNodeList *);
-static Vector3List *GetPathForNode(PathNode *);
-static PathNodeList *GetNeighbours(DataItem **, Vector3 *, PathNode *, Vector3 *);
+Vector3 *FindPath(short *map, long *outputSize, const Vector3 *size, const Vector3 *start, const Vector3 *goal);
+static double Distance(const Vector3 *start, const Vector3 *end);
+static long GetHeuristicPathLength(const Vector3 *start, const Vector3 *goal);
+static PathNode *GetBestNode(PathNodeList *pathNodeList);
+static Vector3 *GetPathForNode(PathNode *pathNode, long *outputSize);
+static void FillNeighbours(PathNodeList *list, short *hashmap, const Vector3 *size, const PathNode *pathNode, const Vector3 *goal);
 
 #endif

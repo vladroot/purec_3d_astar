@@ -2,24 +2,37 @@
 #define PATHNODE_LIST_H
 
 #include "PathNode.h"
+#include <stdbool.h>
 
-typedef struct PathNodeList
+typedef struct PathNodeList PathNodeList;
+typedef struct PathNodeItem PathNodeItem;
+typedef struct PathNodeListVT PathNodeListVT;
+
+struct PathNodeListVT
 {
-    struct PathNodeList *next;
-    PathNode *data;
+    bool (*Add)(PathNodeList *, const PathNode *);
+    bool (*Remove)(PathNodeList *, PathNode *);
+    void (*Clear)(PathNodeList *);
+};
 
-    void (*Add)(struct PathNodeList **, PathNode *);
-    void (*Remove)(struct PathNodeList **, PathNode *);
-    struct PathNodeList *(*GetItem)(struct PathNodeList **, PathNode *);
-    int (*GetLength)(struct PathNodeList **);
-} PathNodeList;
+struct PathNodeItem
+{
+    PathNode *pathNode;
+    PathNodeItem *next;
+};
+
+struct PathNodeList
+{
+    PathNodeItem *head;
+    long size;
+    const PathNodeListVT *vt;
+};
 
 PathNodeList *new_PathNodeList(PathNode *);
-void delete_PathNodeList(PathNodeList **);
+void delete_PathNodeList(PathNodeList *);
 
-static void PathNodeList_Add(PathNodeList **, PathNode *);
-static void PathNodeList_Remove(PathNodeList **, PathNode *);
-static PathNodeList *PathNodeList_GetItem(PathNodeList **, PathNode *);
-static int PathNodeList_GetLength(PathNodeList **);
+static bool PathNodeList_Add(PathNodeList *, const PathNode *);
+static bool PathNodeList_Remove(PathNodeList *, PathNode *);
+static void PathNodeList_Clear(PathNodeList *);
 
 #endif
