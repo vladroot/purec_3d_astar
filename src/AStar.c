@@ -55,17 +55,24 @@ Vector3 *FindPath(short *map, long *outputSize, const Vector3 *size, const Vecto
             }
 
             if (openNode == NULL)
+            {
                 openSet->vt->Add(openSet, pni->pathNode);
+                // we clear the list after the loop is finished
+                // need to preserve the node we saved into openset
+                pni->pathNode = NULL;
+            }
             else if (openNode->pathLengthFromStart > pni->pathNode->pathLengthFromStart)
             {
                 openNode->cameFrom = currentNode;
                 openNode->pathLengthFromStart = pni->pathNode->pathLengthFromStart;
             }
         }
+        neighbours->vt->Clear(neighbours);
     }
 
     delete_PathNodeList(openSet);
     delete_PathNodeList(closedSet);
+    delete_PathNodeList(neighbours);
     return output;
 }
 
@@ -121,8 +128,6 @@ static Vector3 *GetPathForNode(PathNode *pathNode, long *outputSize)
 
 static void FillNeighbours(PathNodeList *list, short *map, const Vector3 *size, const PathNode *pathNode, const Vector3 *goal)
 {
-    list->vt->Clear(list);
-
     Vector3 neighborPoints[6];
     neighborPoints[0] = new_Vector3(pathNode->position.x + 1, pathNode->position.y, pathNode->position.z);
     neighborPoints[1] = new_Vector3(pathNode->position.x - 1, pathNode->position.y, pathNode->position.z);

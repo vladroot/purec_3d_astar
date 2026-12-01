@@ -89,9 +89,11 @@ static bool PathNodeList_Remove(PathNodeList *list, PathNode *pn)
 static void PathNodeList_Clear(PathNodeList *list)
 {
     PathNodeItem *h = list->head;
+    long count = 0;
     while (h != NULL)
     {
         PathNodeItem *tmp = h->next;
+        delete_PathNode(h->pathNode);
         free(h);
         h = NULL;
         h = tmp;
