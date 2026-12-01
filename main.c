@@ -1,44 +1,37 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include "src/Vector3.h"
-#include "src/HashmapV3.h"
 #include "src/AStar.h"
-#include "src/Vector3List.h"
-
-HashmapV3 *hashTable;
-Vector3 map[10][10][10];
 
 void HashTableTest()
 {
-    hashTable = CreateHashmap(1000);
-    for (int x = 0; x < 10; x++)
-        for (int y = 0; y < 10; y++)
-            for (int z = 0; z < 10; z++)
+    short *table = malloc(1000 * sizeof(*table));
+    Vector3 size = new_Vector3(5, 5, 2);
+    for (long x = 0; x < size.x; x++)
+        for (long y = 0; y < size.y; y++)
+            for (long z = 0; z < size.z; z++)
             {
-                Vector3 pos = new_Vector3(x, y, z);
-                map[x][y][z] = pos;
                 short v = 0;
                 if (x != 0 && x % 2 == 0 && z == 0 && y < 5)
                     v = 1;
-                // printf("%d,%d,%d->%d\n", x, y, z, v);
-                hashTable->vt->Add(hashTable, &map[x][y][z], v); // empty position
+                table[(x * size.y + y) * size.z + z] = v;
             }
 
-    hashTable->vt->GetItem(hashTable, &map[1][1][1])->value = 1;
-    printf("Path start!\n");
+    table[(1 * size.y + 1) * size.z + 1] = 1;
 
-    Vector3 border = new_Vector3(10, 10, 10);
     Vector3 start = new_Vector3(0, 0, 0);
-    Vector3 goal = new_Vector3(6, 0, 0);
-    Vector3List *path = FindPath(hashTable, &border, &start, &goal);
+    Vector3 goal = new_Vector3(3, 4, 0);
+    Vector3 *output = NULL;
+    long outputSize = 0;
+    output = FindPath(table, &outputSize, &size, &start, &goal);
 
-    Vector3List *pathItem = path;
-    while (pathItem != NULL)
+    for (long i = 0; i < outputSize; i++)
     {
-        printf("%ld, %ld, %ld\n", pathItem->data.x, pathItem->data.y, pathItem->data.z);
-        pathItem = pathItem->next;
+        printf("%ld, %ld, %ld\n", output[i].x, output[i].y, output[i].z);
     }
 
-    delete_Vector3List(path);
+    free(output);
+    free(table);
 }
 
 int main(int afgc, char **argv)

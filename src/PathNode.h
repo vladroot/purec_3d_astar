@@ -9,7 +9,7 @@ typedef struct PathNodeVT PathNodeVT;
 
 struct PathNodeVT
 {
-    float (*EstimateFullPathLength)(const PathNode *);
+    double (*EstimateFullPathLength)(const PathNode *);
     bool (*Equals)(const PathNode *pn, const PathNode *otherpn);
 };
 
@@ -21,9 +21,9 @@ struct PathNode
     PathNode *cameFrom;
     const PathNodeVT *vt;
     // Length from the start (G)
-    float pathLengthFromStart;
+    double pathLengthFromStart;
     // Approximated distance to the end (H)
-    float heuristicEstimatePathLength;
+    double heuristicEstimatePathLength;
 };
 
 #define CreatePathNode() malloc(sizeof(PathNode))
@@ -32,7 +32,7 @@ PathNode *new_PathNode(const Vector3);
 void delete_PathNode(PathNode *);
 
 // Approximated full path length (F)
-static float PathNode_EstimateFullPathLength(const PathNode *);
+static double PathNode_EstimateFullPathLength(const PathNode *);
 static bool PathNode_Equals(const PathNode *pn, const PathNode *otherpn);
 
 #endif

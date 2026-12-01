@@ -32,6 +32,7 @@ void delete_PathNodeList(PathNodeList *list)
     {
         PathNodeItem *pniRemove = list->head;
         list->head = pniRemove->next;
+        delete_PathNode(pniRemove->pathNode);
         free(pniRemove);
     }
     free(list);

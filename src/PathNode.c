@@ -27,7 +27,7 @@ void delete_PathNode(PathNode *node)
 }
 
 // Approximated full path length (F)
-static float PathNode_EstimateFullPathLength(const PathNode *node)
+static double PathNode_EstimateFullPathLength(const PathNode *node)
 {
     return node->heuristicEstimatePathLength + node->pathLengthFromStart;
 }

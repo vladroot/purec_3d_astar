@@ -1,16 +1,16 @@
 #include "AStar.h"
 #include <math.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include "PathNode.h"
-#include "Vector3List.h"
 #include "PathNodeList.h"
 
-Vector3List *FindPath(HashmapV3 *map, const Vector3 *border, const Vector3 *start, const Vector3 *goal)
+Vector3 *FindPath(short *map, long *outputSize, const Vector3 *size, const Vector3 *start, const Vector3 *goal)
 {
+    Vector3 *output;
+    (*outputSize) = 0;
     PathNodeList *closedSet = new_PathNodeList(NULL);
     PathNode *node = new_PathNode(*start);
-    PathNodeLink *allPathNodes = NULL;
-    allPathNodes = CreateNextPathNodeLink(allPathNodes, node);
     node->heuristicEstimatePathLength = GetHeuristicPathLength(start, goal);
     PathNodeList *openSet = new_PathNodeList(node);
 
@@ -21,15 +21,14 @@ Vector3List *FindPath(HashmapV3 *map, const Vector3 *border, const Vector3 *star
         PathNode *currentNode = GetBestNode(openSet);
         if (Vector3_Equals(&currentNode->position, goal))
         {
-            Vector3List *pathList = GetPathForNode(currentNode);
-            FreePathNodes(allPathNodes);
-            return pathList;
+            output = GetPathForNode(currentNode, outputSize);
+            break;
         }
 
         openSet->vt->Remove(openSet, currentNode);
         closedSet->vt->Add(closedSet, currentNode);
 
-        FillNeighbours(neighbours, allPathNodes, map, border, currentNode, goal);
+        FillNeighbours(neighbours, map, size, currentNode, goal);
         for (PathNodeItem *pni = neighbours->head; pni != NULL; pni = pni->next)
         {
             bool skip = false;
@@ -65,9 +64,9 @@ Vector3List *FindPath(HashmapV3 *map, const Vector3 *border, const Vector3 *star
         }
     }
 
-    FreePathNodes(allPathNodes);
-
-    return NULL;
+    delete_PathNodeList(openSet);
+    delete_PathNodeList(closedSet);
+    return output;
 }
 
 static double Distance(const Vector3 *start, const Vector3 *end)
@@ -86,11 +85,11 @@ static long GetHeuristicPathLength(const Vector3 *start, const Vector3 *goal)
 static PathNode *GetBestNode(PathNodeList *list)
 {
     PathNode *result = NULL;
-    float f = __FLT_MAX__;
+    double f = __DBL_MAX__;
     for (PathNodeItem *pni = list->head; pni != NULL; pni = pni->next)
     {
         PathNode *node = pni->pathNode;
-        float estim = node->vt->EstimateFullPathLength(node);
+        double estim = node->vt->EstimateFullPathLength(node);
         if (estim < f)
         {
             f = estim;
@@ -100,27 +99,27 @@ static PathNode *GetBestNode(PathNodeList *list)
     return result;
 }
 
-static Vector3List *GetPathForNode(PathNode *pathNode)
+static Vector3 *GetPathForNode(PathNode *pathNode, long *outputSize)
 {
+    (*outputSize) = 0;
     if (pathNode == NULL)
         return NULL;
 
-    Vector3List *result = NULL;
     PathNode *currentNode = pathNode;
-    while (currentNode != NULL)
+    long size = (long)(pathNode->pathLengthFromStart + 1);
+    (*outputSize) = size;
+    Vector3 *output = malloc((*outputSize) * sizeof(Vector3));
+    currentNode = pathNode;
+    for (long i = size - 1; currentNode != NULL; i--)
     {
-        if (result == NULL)
-            result = new_Vector3List(currentNode->position);
-        else
-            result->Add(&result, currentNode->position);
-
+        output[i] = currentNode->position;
         currentNode = currentNode->cameFrom;
     }
-    // result.Reverse();
-    return result;
+
+    return output;
 }
 
-static void FillNeighbours(PathNodeList *list, PathNodeLink *allPathNodes, HashmapV3 *map, const Vector3 *border, const PathNode *pathNode, const Vector3 *goal)
+static void FillNeighbours(PathNodeList *list, short *map, const Vector3 *size, const PathNode *pathNode, const Vector3 *goal)
 {
     list->vt->Clear(list);
 
@@ -136,49 +135,19 @@ static void FillNeighbours(PathNodeList *list, PathNodeLink *allPathNodes, Hashm
     for (int i = 0; i < 6; i++)
     {
         bool occupied = neighborPoints[i].x < 0 || neighborPoints[i].y < 0 || neighborPoints[i].z < 0 ||
-                        neighborPoints[i].x >= border->x || neighborPoints[i].y >= border->y || neighborPoints[i].z >= border->z;
+                        neighborPoints[i].x >= size->x || neighborPoints[i].y >= size->y || neighborPoints[i].z >= size->z;
         if (occupied)
             continue;
 
-        HashmapDataslot *hmds = map->vt->GetItem(map, &neighborPoints[i]);
-        if (hmds != NULL && hmds->value != 0)
+        short data = map[(neighborPoints[i].x * size->y + neighborPoints[i].y) * size->z + neighborPoints[i].z];
+        if (data != 0)
             continue;
 
         PathNode *freeNeighbor = new_PathNode(neighborPoints[i]);
-
-        allPathNodes = CreateNextPathNodeLink(allPathNodes, freeNeighbor);
-
         freeNeighbor->cameFrom = pathNode;
         freeNeighbor->pathLengthFromStart = pathNode->pathLengthFromStart + Distance(&pathNode->position, &neighborPoints[i]);
         freeNeighbor->heuristicEstimatePathLength = GetHeuristicPathLength(&neighborPoints[i], goal);
 
         list->vt->Add(list, freeNeighbor);
-    }
-}
-
-static PathNodeLink *CreateNextPathNodeLink(PathNodeLink *link, const PathNode *node)
-{
-    if (link == NULL)
-    {
-        link = malloc(sizeof(*link));
-        link->pathNode = node;
-        link->next = NULL;
-        return link;
-    }
-
-    PathNodeLink *result = malloc(sizeof(*link));
-    result->next = link;
-    result->pathNode = node;
-    return result;
-}
-
-static void FreePathNodes(PathNodeLink *link)
-{
-    while (link != NULL)
-    {
-        delete_PathNode(link->pathNode);
-        PathNodeLink *tmp = link->next;
-        free(link);
-        link = tmp;
     }
 }

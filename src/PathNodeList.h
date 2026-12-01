@@ -7,7 +7,6 @@
 typedef struct PathNodeList PathNodeList;
 typedef struct PathNodeItem PathNodeItem;
 typedef struct PathNodeListVT PathNodeListVT;
-typedef struct PathNodeLink PathNodeLink;
 
 struct PathNodeListVT
 {
@@ -27,12 +26,6 @@ struct PathNodeList
     PathNodeItem *head;
     long size;
     const PathNodeListVT *vt;
-};
-
-struct PathNodeLink
-{
-    PathNodeLink *next;
-    PathNode *pathNode;
 };
 
 PathNodeList *new_PathNodeList(PathNode *);
