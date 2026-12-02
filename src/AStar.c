@@ -7,7 +7,7 @@
 
 Vector3 *FindPath(short *map, long *outputSize, const Vector3 *size, const Vector3 *start, const Vector3 *goal)
 {
-    Vector3 *output;
+    Vector3 *output = NULL;
     (*outputSize) = 0;
     PathNodeList *closedSet = new_PathNodeList(NULL);
     PathNode *node = new_PathNode(*start);

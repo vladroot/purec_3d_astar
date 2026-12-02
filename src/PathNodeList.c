@@ -95,7 +95,6 @@ static void PathNodeList_Clear(PathNodeList *list)
         PathNodeItem *tmp = h->next;
         delete_PathNode(h->pathNode);
         free(h);
-        h = NULL;
         h = tmp;
     }
     list->size = 0;

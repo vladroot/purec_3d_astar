@@ -30,7 +30,8 @@ void HashTableTest()
         printf("%ld, %ld, %ld\n", output[i].x, output[i].y, output[i].z);
     }
 
-    free(output);
+    if (output != NULL)
+        free(output);
     free(table);
 }
 
