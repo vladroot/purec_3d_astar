@@ -23,7 +23,7 @@ void HashTableTest()
     Vector3 goal = new_Vector3(3, 4, 0);
     Vector3 *output = NULL;
     long outputSize = 0;
-    output = FindPath(table, &outputSize, &size, &start, &goal);
+    output = FindPathV(table, &outputSize, &size, &start, &goal);
 
     for (long i = 0; i < outputSize; i++)
     {

@@ -5,7 +5,7 @@
 #include "PathNode.h"
 #include "PathNodeList.h"
 
-Vector3 *FindPath(short *map, long *outputSize, const Vector3 *size, const Vector3 *start, const Vector3 *goal)
+Vector3 *FindPathV(const short *map, long *outputSize, const Vector3 *size, const Vector3 *start, const Vector3 *goal)
 {
     Vector3 *output = NULL;
     (*outputSize) = 0;
@@ -126,7 +126,7 @@ static Vector3 *GetPathForNode(PathNode *pathNode, long *outputSize)
     return output;
 }
 
-static void FillNeighbours(PathNodeList *list, short *map, const Vector3 *size, const PathNode *pathNode, const Vector3 *goal)
+static void FillNeighbours(PathNodeList *list, const short *map, const Vector3 *size, const PathNode *pathNode, const Vector3 *goal)
 {
     Vector3 neighborPoints[6];
     neighborPoints[0] = new_Vector3(pathNode->position.x + 1, pathNode->position.y, pathNode->position.z);
@@ -155,4 +155,54 @@ static void FillNeighbours(PathNodeList *list, short *map, const Vector3 *size, 
 
         list->vt->Add(list, freeNeighbor);
     }
+}
+
+long FindPath(
+    const short *map,
+    long sizeX, long sizeY, long sizeZ,
+    long startX, long startY, long startZ,
+    long goalX, long goalY, long goalZ,
+    long **outPath,
+    long *outPathLen)
+{
+    if (outPath == NULL || outPathLen == NULL)
+        return -1;
+
+    *outPath = NULL;
+    *outPathLen = 0;
+
+    Vector3 size = new_Vector3(sizeX, sizeY, sizeZ);
+    Vector3 start = new_Vector3(startX, startY, startZ);
+    Vector3 goal = new_Vector3(goalX, goalY, goalZ);
+
+    long outputSize = 0;
+    Vector3 *path = FindPathV(map, &outputSize, &size, &start, &goal);
+
+    if (path == NULL || outputSize == 0)
+    {
+        return -1;
+    }
+
+    *outPath = malloc((size_t)(outputSize * 3) * sizeof(long));
+    if (*outPath == NULL)
+    {
+        free(path);
+        return -1;
+    }
+
+    for (long i = 0; i < outputSize; i++)
+    {
+        (*outPath)[i * 3 + 0] = path[i].x;
+        (*outPath)[i * 3 + 1] = path[i].y;
+        (*outPath)[i * 3 + 2] = path[i].z;
+    }
+
+    *outPathLen = outputSize;
+    free(path);
+    return 0;
+}
+
+void FreePath(long *path)
+{
+    free(path);
 }

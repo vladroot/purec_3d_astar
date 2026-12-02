@@ -23,6 +23,22 @@
 				"kind": "build",
 				"isDefault": true
 			}
+		},
+		{
+			"type": "shell",
+			"label": "GCC library build",
+			"command": "/usr/bin/gcc -shared -fPIC -o ${workspaceFolder}/bin/libastar.so ${workspaceFolder}/src/*.c -lm",
+			"args": [],
+			"options": {
+				"cwd": "/usr/bin"
+			},
+			"problemMatcher": [
+				"$gcc"
+			],
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			}
 		}
 	]
 }
