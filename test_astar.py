@@ -7,7 +7,7 @@ print(lib_path)
 lib = ctypes.CDLL(lib_path)
 
 # Define argument and return types
-lib.FindPathLibrary.argtypes = [
+lib.FindPath.argtypes = [
     ctypes.POINTER(ctypes.c_short),  # map
     ctypes.c_long, ctypes.c_long, ctypes.c_long,  # sizeX, sizeY, sizeZ
     ctypes.c_long, ctypes.c_long, ctypes.c_long,  # startX, startY, startZ
@@ -15,7 +15,7 @@ lib.FindPathLibrary.argtypes = [
     ctypes.POINTER(ctypes.POINTER(ctypes.c_long)),  # outPath (long **)
     ctypes.POINTER(ctypes.c_long),  # outPathLen (long *)
 ]
-lib.FindPathLibrary.restype = ctypes.c_long
+lib.FindPath.restype = ctypes.c_long
 
 lib.FreePath.argtypes = [ctypes.POINTER(ctypes.c_long)]
 lib.FreePath.restype = None
@@ -55,7 +55,7 @@ def find_path(map_3d, size, start, goal):
     out_path = ctypes.POINTER(ctypes.c_long)()
     out_len = ctypes.c_long(0)
 
-    result = lib.FindPathLibrary(
+    result = lib.FindPath(
         map_arr,
         sizeX, sizeY, sizeZ,
         startX, startY, startZ,
