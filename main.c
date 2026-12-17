@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "src/Vector3.h"
-#include "src/AStar.h"
+#include "Vector3.h"
+#include "AStar.h"
 
 void HashTableTest()
 {
@@ -19,25 +19,29 @@ void HashTableTest()
 
     table[(1 * size.y + 1) * size.z + 1] = 1;
 
-    Vector3 start = new_Vector3(0, 0, 0);
-    Vector3 goal = new_Vector3(3, 4, 0);
-    Vector3 *output = NULL;
+    long *output = NULL;
     long outputSize = 0;
-    output = FindPathV(table, &outputSize, &size, &start, &goal);
+    long ret = FindPathSimple(
+        table, 5, 5, 2,
+        0, 0, 0,
+        3, 4, 0,
+        &output, &outputSize
+    );
 
-    for (long i = 0; i < outputSize; i++)
-    {
-        printf("%ld, %ld, %ld\n", output[i].x, output[i].y, output[i].z);
+    if (ret != 0) {
+        printf("No path found\n");
+    } else {
+        for (long i = 0; i < outputSize; i++)
+        {
+            printf("%ld, %ld, %ld\n", output[i * 3], output[i * 3 + 1], output[i * 3 + 2]);
+        }
+        FreePath(output);
     }
-
-    if (output != NULL)
-        free(output);
     free(table);
 }
 
 int main(int afgc, char **argv)
 {
     HashTableTest();
-
     return 0;
 }

@@ -5,7 +5,7 @@
 #include "PathNode.h"
 #include "PathNodeList.h"
 
-Vector3 *FindPathV(const short *map, long *outputSize, const Vector3 *size, const Vector3 *start, const Vector3 *goal)
+static Vector3 *FindPathV(const short *map, long *outputSize, const Vector3 *size, const Vector3 *start, const Vector3 *goal)
 {
     Vector3 *output = NULL;
     (*outputSize) = 0;
