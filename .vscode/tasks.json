@@ -2,17 +2,29 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
-			"type": "shell",
-			"label": "GCC build",
-			"command": "/usr/bin/gcc",
-			"args": [
-				"-g",
-				"${workspaceFolder}/*.c",
-				"${workspaceFolder}/src/*.c",
-				"-o",
-				"${fileDirname}/bin/${fileBasenameNoExtension}",
-				"-lm"
+			"label": "gcc_build",
+			"type": "cppbuild",
+			"command": "/usr/bin/gcc -g ${workspaceFolder}/src/*.c ${workspaceFolder}/*.c -o ${workspaceFolder}/bin/main -lm",
+			"args": [],
+			"options": {
+				"cwd": "/usr/bin"
+			},
+			"problemMatcher": [
+				"$gcc"
 			],
+			"dependsOn": [
+				"gcc_lib_build"
+			],
+			"group": {
+				"kind": "build",
+				"isDefault": false
+			}
+		},
+		{
+			"label": "gcc_lib_build",
+			"type": "shell",
+			"command": "/usr/bin/gcc -shared -fPIC -o ${workspaceFolder}/bin/libastar.so ${workspaceFolder}/src/*.c -lm",
+			"args": [],
 			"options": {
 				"cwd": "/usr/bin"
 			},
@@ -21,19 +33,15 @@
 			],
 			"group": {
 				"kind": "build",
-				"isDefault": true
+				"isDefault": false
 			}
 		},
 		{
+			"label": "gcc_build_all",
 			"type": "shell",
-			"label": "GCC library build",
-			"command": "/usr/bin/gcc -shared -fPIC -o ${workspaceFolder}/bin/libastar.so ${workspaceFolder}/src/*.c -lm",
-			"args": [],
-			"options": {
-				"cwd": "/usr/bin"
-			},
-			"problemMatcher": [
-				"$gcc"
+			"dependsOn": [
+				"gcc_lib_build",
+				"gcc_build"
 			],
 			"group": {
 				"kind": "build",

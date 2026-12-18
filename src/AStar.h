@@ -5,10 +5,8 @@
 #include "PathNode.h"
 #include "PathNodeList.h"
 
-Vector3 *FindPathV(const short *map, long *outputSize, const Vector3 *size, const Vector3 *start, const Vector3 *goal);
-
 /**
- * FindPath - C-callable entry point for language bindings (e.g. Python via ctypes).
+ * C-callable entry point for language bindings (e.g. Python via ctypes).
  *
  * @param map       Flat array of short, indexed as (x*sizeY + y)*sizeZ + z. 0 = free, non-0 = blocked.
  * @param sizeX,Y,Z Grid dimensions.
@@ -18,19 +16,19 @@ Vector3 *FindPathV(const short *map, long *outputSize, const Vector3 *size, cons
  * @param outPathLen Output: number of tuples (path length).
  * @return 0 on success, -1 on failure (no path, allocation error).
  */
-long FindPath(
+int FindPath(
     const short *map,
     long sizeX, long sizeY, long sizeZ,
     long startX, long startY, long startZ,
     long goalX, long goalY, long goalZ,
-    long **outPath,
-    long *outPathLen);
+    long **outPath, long *outPathLen);
 
 /**
- * FreePath - frees memory allocated by FindPath for outPath.
+ * Frees memory allocated by FindPath for outPath.
  */
 void FreePath(long *path);
 
+static Vector3 *FindPathV(const short *map, long *outputSize, const Vector3 *size, const Vector3 *start, const Vector3 *goal);
 static double Distance(const Vector3 *start, const Vector3 *end);
 static long GetHeuristicPathLength(const Vector3 *start, const Vector3 *goal);
 static PathNode *GetBestNode(PathNodeList *pathNodeList);

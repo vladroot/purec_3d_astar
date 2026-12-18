@@ -5,7 +5,7 @@
 #include "PathNode.h"
 #include "PathNodeList.h"
 
-Vector3 *FindPathV(const short *map, long *outputSize, const Vector3 *size, const Vector3 *start, const Vector3 *goal)
+static Vector3 *FindPathV(const short *map, long *outputSize, const Vector3 *size, const Vector3 *start, const Vector3 *goal)
 {
     Vector3 *output = NULL;
     (*outputSize) = 0;
@@ -157,7 +157,7 @@ static void FillNeighbours(PathNodeList *list, const short *map, const Vector3 *
     }
 }
 
-long FindPath(
+int FindPath(
     const short *map,
     long sizeX, long sizeY, long sizeZ,
     long startX, long startY, long startZ,
@@ -165,7 +165,7 @@ long FindPath(
     long **outPath,
     long *outPathLen)
 {
-    if (outPath == NULL || outPathLen == NULL)
+    if (map == NULL || outPath == NULL || outPathLen == NULL)
         return -1;
 
     *outPath = NULL;
