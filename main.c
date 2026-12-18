@@ -1,7 +1,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#include "src/AStar.h"
+
+extern int FindPath(
+    const short *map,
+    long sizeX, long sizeY, long sizeZ,
+    long startX, long startY, long startZ,
+    long goalX, long goalY, long goalZ,
+    long **outPath, long *outPathLen);
+
+extern void FreePath(long *path);
 
 int main(int afgc, char **argv)
 {

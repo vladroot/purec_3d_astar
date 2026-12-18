@@ -28,7 +28,7 @@
                     "ignoreFailures": true
                 }
             ],
-            "preLaunchTask": "gcc_build_all"
+            "preLaunchTask": "gcc_build"
         }
     ]
 }
