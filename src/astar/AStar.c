@@ -157,7 +157,7 @@ static void FillNeighbours(PathNodeList *list, const short *map, const Vector3 *
     }
 }
 
-long FindPath(
+int FindPath(
     const short *map,
     long sizeX, long sizeY, long sizeZ,
     long startX, long startY, long startZ,
@@ -165,7 +165,7 @@ long FindPath(
     long **outPath,
     long *outPathLen)
 {
-    if (outPath == NULL || outPathLen == NULL)
+    if (map == NULL || outPath == NULL || outPathLen == NULL)
         return -1;
 
     *outPath = NULL;
